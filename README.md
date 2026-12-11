@@ -15,6 +15,12 @@ npm run dev -- --port 3001
 
 Open [http://localhost:3001](http://localhost:3001). The alternate port avoids conflicts with other local projects that use port 3000.
 
+## Deploy to GitHub Pages
+
+Pushing to `main` automatically builds and deploys the static site to [interactup-2 on GitHub Pages](https://soumee007.github.io/interactup-2/). In the repository's **Settings → Pages**, set the build and deployment source to **GitHub Actions**. The first deployment runs the workflow in `.github/workflows/deploy-pages.yml`.
+
+The GitHub Pages build uses a project subpath; local development keeps the root URL shown above.
+
 ## Main routes
 
 - `/` — project landing page and interactive 3D world preview
