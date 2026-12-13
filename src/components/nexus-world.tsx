@@ -266,45 +266,132 @@ export function NexMascotModel({ emotion, reduceMotion }: { emotion: NexEmotion;
     });
     if (scanner.current) {
       scanner.current.visible = emotion === "scanning";
-      scanner.current.position.y = 0.22 + (reduceMotion ? 0 : Math.sin(time * 5) * 0.16);
+      scanner.current.position.y = 0.34 + (reduceMotion ? 0 : Math.sin(time * 5) * 0.16);
     }
   });
 
-  const smileCurve = useMemo(() => {
+  const faceGeometry = useMemo(() => {
+    if (emotion === "surprised") return new THREE.TorusGeometry(0.055, 0.012, 8, 24);
     const points = [
-      new THREE.Vector3(-0.09, -0.012, 0),
-      new THREE.Vector3(-0.05, -0.045, 0),
-      new THREE.Vector3(0, -0.055, 0),
-      new THREE.Vector3(0.05, -0.045, 0),
-      new THREE.Vector3(0.09, -0.012, 0),
+      new THREE.Vector3(-0.085, emotion === "thinking" ? 0 : -0.012, 0),
+      new THREE.Vector3(-0.045, emotion === "thinking" ? 0 : -0.045, 0),
+      new THREE.Vector3(0, emotion === "thinking" ? 0 : -0.055, 0),
+      new THREE.Vector3(0.045, emotion === "thinking" ? 0 : -0.045, 0),
+      new THREE.Vector3(0.085, emotion === "thinking" ? 0 : -0.012, 0),
     ];
-    return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 12, 0.009, 5, false);
-  }, []);
+    return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 12, 0.012, 5, false);
+  }, [emotion]);
 
   return (
     <group ref={robot} position={[0, -0.48, 0]} scale={0.9}>
       <Float speed={reduceMotion ? 0 : 2} rotationIntensity={reduceMotion ? 0 : 0.06} floatIntensity={reduceMotion ? 0 : 0.12}>
-        <mesh position={[0, -0.05, 0]} castShadow><sphereGeometry args={[0.35, 24, 20]} /><meshStandardMaterial color="#f4ffff" metalness={0.16} roughness={0.25} /></mesh>
-        <mesh position={[0, -0.23, 0.015]} scale={[0.3, 0.18, 0.25]}><sphereGeometry args={[1, 24, 16]} /><meshStandardMaterial color="#36d9c8" metalness={0.1} roughness={0.3} /></mesh>
-        <mesh position={[0, 0.35, 0]} castShadow><sphereGeometry args={[0.42, 28, 24]} /><meshStandardMaterial color="#f8ffff" metalness={0.12} roughness={0.23} /></mesh>
-        <mesh position={[0, 0.34, 0.33]} scale={[0.78, 0.57, 0.16]}><sphereGeometry args={[0.35, 24, 20]} /><meshStandardMaterial color="#15374a" metalness={0.18} roughness={0.2} /></mesh>
-        {[-0.12, 0.12].map((x, index) => (
-          <group key={x} ref={(eye) => { if (eye) eyes.current[index] = eye; }} position={[x, 0.38, 0.382]}>
-            <mesh><sphereGeometry args={[0.072, 16, 12]} /><meshStandardMaterial color="#d9ffff" emissive="#55e8ee" emissiveIntensity={0.7} /></mesh>
-            <mesh position={[0.012, 0, 0.049]}><sphereGeometry args={[0.034, 12, 10]} /><meshBasicMaterial color="#102941" /></mesh>
-            <mesh position={[0.021, 0.024, 0.074]}><sphereGeometry args={[0.013, 8, 8]} /><meshBasicMaterial color="#ffffff" /></mesh>
+        <mesh position={[0, -0.12, 0]} scale={[0.34, 0.31, 0.3]} castShadow>
+          <sphereGeometry args={[1, 28, 24]} />
+          <meshStandardMaterial color="#f7f5f0" metalness={0.12} roughness={0.28} />
+        </mesh>
+        <mesh position={[0, 0.33, 0]} scale={[0.46, 0.39, 0.37]} castShadow>
+          <sphereGeometry args={[1, 32, 28]} />
+          <meshStandardMaterial color="#f8f6f2" metalness={0.14} roughness={0.23} />
+        </mesh>
+        <mesh position={[0, 0.34, 0.326]} scale={[0.365, 0.255, 0.12]}>
+          <sphereGeometry args={[1, 32, 24]} />
+          <meshStandardMaterial color="#080f1c" metalness={0.25} roughness={0.16} />
+        </mesh>
+
+        {[-0.145, 0.145].map((x, index) => (
+          <group key={x} ref={(eye) => { if (eye) eyes.current[index] = eye; }} position={[x, 0.39, 0.425]}>
+            <mesh scale={[1, 0.75, 0.65]}>
+              <sphereGeometry args={[0.058, 18, 14]} />
+              <meshStandardMaterial color="#65edff" emissive="#44dfff" emissiveIntensity={1.5} />
+            </mesh>
           </group>
         ))}
-        <mesh ref={mouth} position={[0, 0.22, 0.39]} geometry={smileCurve}><meshBasicMaterial color="#59f3e4" /></mesh>
-        <mesh ref={scanner} position={[0, 0.22, 0.405]} visible={false}>
-          <boxGeometry args={[0.42, 0.025, 0.018]} />
-          <meshBasicMaterial color="#8ffff1" transparent opacity={0.82} />
+        <mesh ref={mouth} position={[0, 0.235, 0.435]} geometry={faceGeometry}>
+          <meshBasicMaterial color="#63edff" />
         </mesh>
-        <mesh position={[0, -0.04, 0.342]}><sphereGeometry args={[0.055, 12, 12]} /><meshStandardMaterial color="#5ff8de" emissive="#35e5d4" emissiveIntensity={1} /></mesh>
-        <mesh ref={leftArm} position={[-0.4, 0.34, 0]} rotation={[0, 0, emotion === "thinking" ? 0.72 : emotion === "celebrating" ? 0.9 : 0.15]}><capsuleGeometry args={[0.1, 0.25, 5, 10]} /><meshStandardMaterial color="#6ee5dd" metalness={0.15} roughness={0.3} /></mesh>
-        <mesh ref={rightArm} position={[0.4, 0.34, 0]} rotation={[0, 0, emotion === "waving" ? -0.78 : emotion === "celebrating" ? -0.9 : -0.15]}><capsuleGeometry args={[0.1, 0.25, 5, 10]} /><meshStandardMaterial color="#6ee5dd" metalness={0.15} roughness={0.3} /></mesh>
-        <mesh position={[0, 0.78, 0]}><cylinderGeometry args={[0.025, 0.035, 0.16, 8]} /><meshStandardMaterial color="#75e8df" /></mesh>
-        <mesh position={[0, 0.88, 0]}><sphereGeometry args={[0.07, 12, 12]} /><meshStandardMaterial color="#ffc767" emissive="#ffb843" emissiveIntensity={1.4} /></mesh>
+        <mesh ref={scanner} position={[0, 0.34, 0.444]} visible={false}>
+          <boxGeometry args={[0.43, 0.018, 0.01]} />
+          <meshBasicMaterial color="#8ffff1" transparent opacity={0.9} />
+        </mesh>
+
+        <mesh position={[-0.445, 0.31, 0]} rotation={[0, -Math.PI / 2, 0]}>
+          <cylinderGeometry args={[0.13, 0.13, 0.07, 24]} />
+          <meshStandardMaterial color="#c7c9ca" metalness={0.32} roughness={0.3} />
+        </mesh>
+        <mesh position={[-0.485, 0.31, 0]} rotation={[0, -Math.PI / 2, 0]}>
+          <torusGeometry args={[0.084, 0.016, 8, 24]} />
+          <meshStandardMaterial color="#40dcff" emissive="#25bfff" emissiveIntensity={0.7} />
+        </mesh>
+        <mesh position={[-0.493, 0.31, 0]} rotation={[0, -Math.PI / 2, 0]}>
+          <cylinderGeometry args={[0.045, 0.045, 0.018, 20]} />
+          <meshStandardMaterial color="#202c39" metalness={0.2} roughness={0.35} />
+        </mesh>
+        <mesh position={[-0.506, 0.31, 0]} rotation={[0, -Math.PI / 2, 0]}>
+          <torusGeometry args={[0.027, 0.008, 6, 20]} />
+          <meshStandardMaterial color="#55ddff" emissive="#36c8ff" emissiveIntensity={0.8} />
+        </mesh>
+
+        <mesh position={[0, 0.77, 0]} rotation={[0, 0, -0.12]}>
+          <cylinderGeometry args={[0.018, 0.026, 0.16, 10]} />
+          <meshStandardMaterial color="#525b65" metalness={0.45} roughness={0.25} />
+        </mesh>
+        <mesh position={[-0.018, 0.87, 0]}>
+          <sphereGeometry args={[0.07, 16, 14]} />
+          <meshStandardMaterial color="#42baff" emissive="#168dff" emissiveIntensity={1.1} metalness={0.2} roughness={0.22} />
+        </mesh>
+
+        <mesh position={[0, 0.015, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.34, 0.085, 12, 36]} />
+          <meshStandardMaterial color="#1675d1" metalness={0.08} roughness={0.38} />
+        </mesh>
+        <mesh position={[0, -0.13, 0.29]} rotation={[0.08, 0, -0.04]}>
+          <boxGeometry args={[0.16, 0.3, 0.07]} />
+          <meshStandardMaterial color="#1675d1" metalness={0.08} roughness={0.4} />
+        </mesh>
+        {[-0.055, -0.018, 0.019, 0.056].map((x) => (
+          <mesh key={x} position={[x, -0.29, 0.33]}>
+            <boxGeometry args={[0.012, 0.045, 0.025]} />
+            <meshStandardMaterial color="#a9d8ff" roughness={0.55} />
+          </mesh>
+        ))}
+        <mesh position={[0.2, -0.16, 0.305]} rotation={[0.1, 0.6, 0.1]}>
+          <boxGeometry args={[0.11, 0.11, 0.11]} />
+          <meshStandardMaterial color="#238be7" metalness={0.08} roughness={0.35} />
+        </mesh>
+
+        {[-0.29, 0.29].map((x) => (
+          <group key={x} position={[x, -0.34, 0.07]}>
+            <mesh rotation={[Math.PI / 2, 0, 0]}>
+              <cylinderGeometry args={[0.145, 0.145, 0.12, 24]} />
+              <meshStandardMaterial color="#252a30" metalness={0.2} roughness={0.72} />
+            </mesh>
+            <mesh position={[0, 0, 0.066]} rotation={[Math.PI / 2, 0, 0]}>
+              <cylinderGeometry args={[0.072, 0.072, 0.014, 20]} />
+              <meshStandardMaterial color="#3b637b" metalness={0.35} roughness={0.3} />
+            </mesh>
+            <mesh position={[0, 0, 0.076]}>
+              <torusGeometry args={[0.045, 0.009, 6, 20]} />
+              <meshStandardMaterial color="#4fcfff" emissive="#138de4" emissiveIntensity={0.55} />
+            </mesh>
+          </group>
+        ))}
+
+        <mesh ref={leftArm} position={[-0.37, 0.03, 0]} rotation={[0, 0, emotion === "thinking" ? 0.72 : emotion === "celebrating" ? 0.9 : 0.15]}>
+          <capsuleGeometry args={[0.085, 0.22, 5, 10]} />
+          <meshStandardMaterial color="#ecebe7" metalness={0.12} roughness={0.3} />
+        </mesh>
+        <mesh ref={rightArm} position={[0.37, 0.03, 0]} rotation={[0, 0, emotion === "waving" ? -0.78 : emotion === "celebrating" ? -0.9 : -0.15]}>
+          <capsuleGeometry args={[0.085, 0.22, 5, 10]} />
+          <meshStandardMaterial color="#ecebe7" metalness={0.12} roughness={0.3} />
+        </mesh>
+        <mesh position={[-0.43, -0.12, 0.04]}>
+          <sphereGeometry args={[0.09, 14, 12]} />
+          <meshStandardMaterial color="#f3f1ec" metalness={0.08} roughness={0.3} />
+        </mesh>
+        <mesh position={[0.43, -0.12, 0.04]}>
+          <sphereGeometry args={[0.09, 14, 12]} />
+          <meshStandardMaterial color="#f3f1ec" metalness={0.08} roughness={0.3} />
+        </mesh>
       </Float>
     </group>
   );
@@ -418,6 +505,9 @@ function WorldScene({ selected, focusRequest, zoomRequest, resetRequest, cinemat
         </mesh>
         <WorldConnections reduceMotion={reduceMotion} />
         <NexusCore onSelect={() => onSelect("ai")} reduceMotion={reduceMotion} />
+        <group position={[0, 1.6, 1.45]} scale={0.78}>
+          <NexMascotModel emotion="waving" reduceMotion={reduceMotion} />
+        </group>
         {(Object.keys(islandPositions) as WorldId[]).map((id) => (
           <Island key={id} id={id} position={islandPositions[id]} selected={selected === id} onSelect={onSelect} reduceMotion={reduceMotion} />
         ))}
